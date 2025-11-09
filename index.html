@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Academic Institution Management — DSA-based Prototype</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="screen active">
+    <div class="card login-card">
+      <h2>MIT ADT — Admin Login</h2>
+      <p class="muted">Use any username to enter (demo mode).</p>
+      <input id="login-username" placeholder="Username" />
+      <input id="login-password" placeholder="Password" type="password" />
+      <button id="login-btn">Sign In</button>
+      <small class="muted">Demo: login stores session locally; no backend.</small>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div id="app" class="hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>Academic IMS</h1>
+        <div class="sub">DSA-based Prototype</div>
+      </div>
+      <nav class="side-nav">
+        <button data-page="dashboard" class="side-btn active">Dashboard</button>
+        <button data-page="hierarchy" class="side-btn">Hierarchy</button>
+        <button data-page="departments" class="side-btn">Departments</button>
+        <button data-page="faculty" class="side-btn">Faculty</button>
+        <button data-page="students" class="side-btn">Students</button>
+        <button data-page="courses" class="side-btn">Courses</button>
+        <button data-page="reports" class="side-btn">Report</button>
+        <button id="logout" class="side-btn danger">Logout</button>
+      </nav>
+      <footer class="side-foot">Bhavesh • Sumit — 2025-26</footer>
+    </aside>
+
+    <main class="main">
+      <header class="main-header">
+        <div>
+          <h2 id="page-title">Dashboard</h2>
+          <div class="crumbs" id="user-welcome">Welcome, Admin</div>
+        </div>
+        <div class="top-actions">
+          <button id="export-data">Export JSON</button>
+          <button id="import-data">Import JSON</button>
+          <input id="import-file" type="file" accept=".json" style="display:none" />
+        </div>
+      </header>
+
+      <section id="dashboard" class="page active">
+        <div class="grid">
+          <div class="card stats">
+            <h3>Statistics</h3>
+            <div class="stats-grid">
+              <div class="stat"><div class="num" id="stat-depts">0</div><div class="label">Departments</div></div>
+              <div class="stat"><div class="num" id="stat-fac">0</div><div class="label">Faculty</div></div>
+              <div class="stat"><div class="num" id="stat-stud">0</div><div class="label">Students</div></div>
+              <div class="stat"><div class="num" id="stat-courses">0</div><div class="label">Courses</div></div>
+            </div>
+          </div>
+
+          <div class="card quick">
+            <h3>Quick Actions</h3>
+            <div class="quick-grid">
+              <button id="qa-add-dept">Add Department</button>
+              <button id="qa-add-fac">Add Faculty</button>
+              <button id="qa-add-stud">Add Student</button>
+              <button id="qa-add-course">Add Course</button>
+            </div>
+            <hr />
+            <h4>Search (HashMap Lookup)</h4>
+            <div class="search-row">
+              <input id="quick-search" placeholder="Search student/faculty by name or id" />
+              <button id="btn-search">Search</button>
+            </div>
+            <pre id="quick-search-output" class="output muted">Result will appear here</pre>
+          </div>
+
+          <div class="card feed">
+            <h3>Recent Activity</h3>
+            <ul id="activity-list" class="activity-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Hierarchy (Tree) -->
+      <section id="hierarchy" class="page">
+        <div class="layout">
+          <div class="card" style="flex:1">
+            <h3>Administrative Hierarchy (Tree)</h3>
+            <div class="tree-controls">
+              <input id="new-node-name" placeholder="Name (e.g., HOD CSE)" />
+              <select id="new-node-role">
+                <option>Department</option>
+                <option>HOD</option>
+                <option>Faculty</option>
+                <option>Staff</option>
+              </select>
+              <select id="new-node-parent"></select>
+              <button id="add-tree-node">Add Node</button>
+              <button id="del-tree-node" class="danger">Delete Selected</button>
+            </div>
+            <div id="tree-view" class="tree-view"></div>
+          </div>
+          <aside class="card" style="width:320px">
+            <h4>Selected Node</h4>
+            <pre id="tree-selected">None</pre>
+            <h4>Operations (DSA Demo)</h4>
+            <button id="list-under-faculty">List Students under Selected Faculty (BFS)</button>
+            <pre id="tree-op-output" class="muted">Output here</pre>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Departments -->
+      <section id="departments" class="page">
+        <div class="card">
+          <h3>Departments</h3>
+          <div class="form-row">
+            <input id="dept-name" placeholder="Department name (e.g., CSE)" />
+            <button id="add-dept-btn">Add Department</button>
+          </div>
+          <table class="table" id="dept-table">
+            <thead><tr><th>ID</th><th>Name</th><th>HOD</th><th>Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Faculty -->
+      <section id="faculty" class="page">
+        <div class="card">
+          <h3>Faculty</h3>
+          <div class="form-row">
+            <input id="fac-name" placeholder="Name (e.g., Prof. Pooja Oza)" />
+            <select id="fac-dept"></select>
+            <button id="add-fac-btn">Add Faculty</button>
+          </div>
+          <table class="table" id="fac-table">
+            <thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Students -->
+      <section id="students" class="page">
+        <div class="card">
+          <h3>Students</h3>
+          <div class="form-row">
+            <input id="stud-name" placeholder="Student name" />
+            <select id="stud-dept"></select>
+            <button id="add-stud-btn">Add Student</button>
+          </div>
+          <table class="table" id="stud-table">
+            <thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Enrollments</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Courses -->
+      <section id="courses" class="page">
+        <div class="card">
+          <h3>Courses</h3>
+          <div class="form-row">
+            <input id="course-name" placeholder="Course title (e.g., Data Structures)" />
+            <select id="course-fac"></select>
+            <button id="add-course-btn">Create Course</button>
+          </div>
+          <table class="table" id="course-table">
+            <thead><tr><th>ID</th><th>Course</th><th>Faculty</th><th>Students Enrolled</th><th>Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+
+          <hr />
+          <h4>Graph Operations (Relationships)</h4>
+          <div class="form-row">
+            <select id="graph-start"></select>
+            <select id="graph-op">
+              <option value="bfs">BFS</option>
+              <option value="dfs">DFS</option>
+            </select>
+            <button id="graph-run">Run</button>
+            <button id="graph-reset">Reset</button>
+          </div>
+          <pre id="graph-output" class="muted">Results will show here (visited nodes)</pre>
+        </div>
+      </section>
+
+      <!-- Report -->
+      <section id="reports" class="page">
+        <div class="card">
+          <h3>Project Report Summary</h3>
+          <p><strong>Title:</strong> Academic Institution Management System</p>
+          <h4>Data Structures Used</h4>
+          <ul>
+            <li><strong>Tree</strong> — Administrative hierarchy</li>
+            <li><strong>Graph</strong> (adj list) — Course / Student / Faculty relationships</li>
+            <li><strong>HashMap / Map</strong> — fast name/id lookups for students &amp; faculty</li>
+            <li><strong>Arrays</strong> — lists and tables</li>
+          </ul>
+          <h4>Algorithms Demonstrated</h4>
+          <ul>
+            <li>BFS — list students under faculty / course</li>
+            <li>DFS — connectivity checks</li>
+            <li>Simple shortest-path idea (note: Dijkstra not required now)</li>
+          </ul>
+          <h4>How to run</h4>
+          <ol>
+            <li>Open <code>index.html</code> in a browser.</li>
+            <li>Login (any username) → Dashboard → Manage data.</li>
+          </ol>
+        </div>
+      </section>
+
+      <footer class="main-foot">© MIT ADT University — Demo IMS (No backend)</footer>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
